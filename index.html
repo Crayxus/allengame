@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>Card Battle Arena</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Top Players Bar -->
+        <div id="top-bar">
+            <div class="player-slot" data-player="0">
+                <div class="player-avatar" style="background: linear-gradient(135deg, #00bcd4, #0097a7)">
+                    <span class="avatar-icon">🐉</span>
+                </div>
+                <div class="player-info">
+                    <span class="player-name">Player</span>
+                    <div class="player-hp-bar"><div class="hp-fill" style="width:100%"></div></div>
+                    <span class="player-level">Lv.10</span>
+                </div>
+            </div>
+            <div class="player-slot" data-player="1">
+                <div class="player-avatar" style="background: linear-gradient(135deg, #e91e63, #c2185b)">
+                    <span class="avatar-icon">🦊</span>
+                </div>
+                <div class="player-info">
+                    <span class="player-name">fandy</span>
+                    <div class="player-hp-bar"><div class="hp-fill" style="width:100%"></div></div>
+                    <span class="player-level">Lv.10</span>
+                </div>
+            </div>
+            <div class="player-slot" data-player="2">
+                <div class="player-avatar" style="background: linear-gradient(135deg, #ff9800, #f57c00)">
+                    <span class="avatar-icon">🐺</span>
+                </div>
+                <div class="player-info">
+                    <span class="player-name">Shadow</span>
+                    <div class="player-hp-bar"><div class="hp-fill" style="width:100%"></div></div>
+                    <span class="player-level">Lv.10</span>
+                </div>
+            </div>
+            <div class="player-slot" data-player="3">
+                <div class="player-avatar" style="background: linear-gradient(135deg, #2196f3, #1976d2)">
+                    <span class="avatar-icon">🐋</span>
+                </div>
+                <div class="player-info">
+                    <span class="player-name">Kalidor</span>
+                    <div class="player-hp-bar"><div class="hp-fill" style="width:100%"></div></div>
+                    <span class="player-level">Lv.10</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Info Bar -->
+        <div id="info-bar">
+            <div id="round-info">
+                <div class="round-number">第 <span id="round-num">1</span> 轮</div>
+                <div id="phase-text">准备阶段</div>
+                <div id="opponent-name"></div>
+            </div>
+            <div id="timer-display">
+                <div class="timer-circle">
+                    <span id="timer-num">30</span>
+                </div>
+                <div class="timer-label">剩余时间</div>
+            </div>
+        </div>
+
+        <!-- Battle Field -->
+        <div id="battlefield">
+            <!-- Tower Left (Enemy) -->
+            <div class="tower tower-enemy" id="tower-enemy">
+                <div class="tower-body">
+                    <div class="tower-top">🏰</div>
+                    <div class="tower-hp-bar"><div class="hp-fill"></div></div>
+                </div>
+                <div class="tower-hp-text"><span id="enemy-tower-hp">2000</span></div>
+            </div>
+
+            <canvas id="hex-canvas"></canvas>
+
+            <!-- Tower Right (Player) -->
+            <div class="tower tower-player" id="tower-player">
+                <div class="tower-body">
+                    <div class="tower-top">🏰</div>
+                    <div class="tower-hp-bar"><div class="hp-fill player-hp"></div></div>
+                </div>
+                <div class="tower-hp-text"><span id="player-tower-hp">2000</span></div>
+            </div>
+
+            <!-- Damage Numbers Layer -->
+            <div id="damage-layer"></div>
+            <!-- Particle Effects Layer -->
+            <canvas id="particle-canvas"></canvas>
+        </div>
+
+        <!-- Bench Area -->
+        <div id="bench-area">
+            <div class="bench-label">备战席</div>
+            <div id="bench-slots">
+                <div class="bench-slot" data-slot="0"></div>
+                <div class="bench-slot" data-slot="1"></div>
+                <div class="bench-slot" data-slot="2"></div>
+                <div class="bench-slot" data-slot="3"></div>
+                <div class="bench-slot" data-slot="4"></div>
+                <div class="bench-slot" data-slot="5"></div>
+                <div class="bench-slot" data-slot="6"></div>
+            </div>
+        </div>
+
+        <!-- Bottom Card Hand + Mana -->
+        <div id="bottom-panel">
+            <div id="mana-bar">
+                <div id="mana-fill"></div>
+                <div id="mana-segments"></div>
+                <span id="mana-text">5</span>
+                <div class="mana-icon">⚡</div>
+            </div>
+            <div id="card-hand">
+                <!-- Cards will be generated by JS -->
+            </div>
+            <div id="shop-controls">
+                <button id="refresh-btn" class="shop-btn">🔄 刷新 <span class="cost-tag">2⚡</span></button>
+                <button id="levelup-btn" class="shop-btn">⬆️ 升级 <span class="cost-tag">4⚡</span></button>
+            </div>
+        </div>
+
+        <!-- Synergy Display -->
+        <div id="synergy-panel">
+            <div class="synergy-item active" data-synergy="warrior">
+                <span class="synergy-icon">⚔️</span>
+                <span class="synergy-count">2/3</span>
+            </div>
+            <div class="synergy-item" data-synergy="mage">
+                <span class="synergy-icon">🔮</span>
+                <span class="synergy-count">0/2</span>
+            </div>
+            <div class="synergy-item" data-synergy="ranger">
+                <span class="synergy-icon">🏹</span>
+                <span class="synergy-count">1/3</span>
+            </div>
+            <div class="synergy-item" data-synergy="tank">
+                <span class="synergy-icon">🛡️</span>
+                <span class="synergy-count">0/2</span>
+            </div>
+        </div>
+
+        <!-- Battle Result Overlay -->
+        <div id="battle-result" class="hidden">
+            <div class="result-content">
+                <div id="result-icon"></div>
+                <div id="result-text"></div>
+                <div id="result-damage"></div>
+            </div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen">
+            <div class="start-content">
+                <h1 class="game-title">⚔️ Card Battle Arena</h1>
+                <p class="game-subtitle">卡牌自走棋竞技场</p>
+                <div class="start-features">
+                    <div>🎴 收集卡牌，部署英雄</div>
+                    <div>⬡ 六角棋盘，策略布阵</div>
+                    <div>⚔️ 自动战斗，羁绊加成</div>
+                    <div>🏆 击败对手，赢得胜利</div>
+                </div>
+                <button id="start-btn">开始游戏</button>
+                <p class="version-text">Demo v1.0</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/hexgrid.js"></script>
+    <script src="js/units.js"></script>
+    <script src="js/particles.js"></script>
+    <script src="js/battle.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

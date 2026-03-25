@@ -1,0 +1,12 @@
+{
+  "name": "card-battle-arena",
+  "version": "1.0.0",
+  "description": "Card Battle Arena - Auto Chess Card Game Demo",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
