@@ -147,6 +147,24 @@
             </div>
         </div>
 
+        <!-- Unit Tooltip -->
+        <div id="unit-tooltip" class="hidden">
+            <div class="tooltip-header">
+                <span id="tooltip-icon"></span>
+                <span id="tooltip-name"></span>
+                <span id="tooltip-stars"></span>
+            </div>
+            <div class="tooltip-synergies" id="tooltip-synergies"></div>
+            <div class="tooltip-stats">
+                <div class="tooltip-stat"><span class="stat-icon">❤️</span> <span id="tooltip-hp"></span></div>
+                <div class="tooltip-stat"><span class="stat-icon">⚔️</span> <span id="tooltip-atk"></span></div>
+                <div class="tooltip-stat"><span class="stat-icon">🛡️</span> <span id="tooltip-def"></span></div>
+                <div class="tooltip-stat"><span class="stat-icon">⚡</span> <span id="tooltip-spd"></span></div>
+                <div class="tooltip-stat"><span class="stat-icon">📏</span> <span id="tooltip-range"></span></div>
+            </div>
+            <div class="tooltip-skill" id="tooltip-skill"></div>
+        </div>
+
         <!-- Battle Result Overlay -->
         <div id="battle-result" class="hidden">
             <div class="result-content">
@@ -176,6 +194,7 @@
     <script src="js/hexgrid.js"></script>
     <script src="js/units.js"></script>
     <script src="js/particles.js"></script>
+    <script src="js/audio.js"></script>
     <script src="js/battle.js"></script>
     <script src="js/game.js"></script>
 </body>

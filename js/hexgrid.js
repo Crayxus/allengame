@@ -13,6 +13,13 @@ class HexGrid {
         this.selectedUnit = null;
         this.validPlacements = new Set();
 
+        // Drag state (set by Game)
+        this.dragUnit = null;
+        this.dragGhostX = 0;
+        this.dragGhostY = 0;
+        this.dragSourceCell = null;
+        this.dragOverBench = -1;
+
         this._initCells();
     }
 
@@ -105,11 +112,16 @@ class HexGrid {
             this._drawHex(cell, time);
         }
 
-        // Draw units
+        // Draw units (skip dragged unit from source)
         for (const cell of this.cells) {
-            if (cell.unit) {
+            if (cell.unit && cell !== this.dragSourceCell) {
                 this._drawUnit(cell, time);
             }
+        }
+
+        // Draw drag ghost
+        if (this.dragUnit) {
+            this._drawDragGhost(time);
         }
     }
 
@@ -151,8 +163,30 @@ class HexGrid {
         }
         ctx.closePath();
 
+        // Check if this cell is a merge target
+        const isMergeTarget = this.dragUnit && this.hoveredCell === cell &&
+            cell.unit && cell.unit.team === 'player' &&
+            cell.unit.id === this.dragUnit.id &&
+            cell.unit.stars === this.dragUnit.stars &&
+            cell.unit.stars < 3;
+
         // Fill based on state
-        if (this.validPlacements.has(cell)) {
+        if (isMergeTarget) {
+            // Golden merge highlight
+            const pulse = 0.3 + 0.2 * Math.sin(time / 200);
+            ctx.fillStyle = `rgba(255, 215, 0, ${pulse})`;
+            ctx.fill();
+            ctx.strokeStyle = '#ffd700';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        } else if (this.dragUnit && this.hoveredCell === cell && cell.isPlayerSide) {
+            // Drop target highlight
+            ctx.fillStyle = 'rgba(76, 175, 80, 0.3)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(76, 175, 80, 0.8)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        } else if (this.validPlacements.has(cell)) {
             const pulse = 0.15 + 0.1 * Math.sin(time / 300);
             ctx.fillStyle = `rgba(76, 175, 80, ${pulse})`;
             ctx.fill();
@@ -281,6 +315,62 @@ class HexGrid {
             ctx.fillRect(hpBarX, manaY, hpBarW, 2);
             ctx.fillStyle = '#536dfe';
             ctx.fillRect(hpBarX, manaY, hpBarW * manaPct, 2);
+        }
+    }
+
+    _drawDragGhost(time) {
+        const ctx = this.ctx;
+        const unit = this.dragUnit;
+        const gx = this.dragGhostX;
+        const gy = this.dragGhostY;
+
+        ctx.save();
+        ctx.globalAlpha = 0.7;
+        ctx.translate(gx, gy);
+
+        // Glow circle
+        const glowSize = this.hexSize * 0.6 + 2 * Math.sin(time / 200);
+        ctx.beginPath();
+        ctx.arc(0, 0, glowSize, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 215, 0, 0.2)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 215, 0, 0.6)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Unit emoji (larger for drag)
+        ctx.font = `${this.hexSize * 1.1}px serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(unit.icon, 0, -2);
+
+        // Stars
+        if (unit.stars > 1) {
+            ctx.font = '10px serif';
+            ctx.fillText('⭐'.repeat(unit.stars), 0, -this.hexSize * 0.6);
+        }
+
+        ctx.restore();
+
+        // Draw faded unit at source
+        if (this.dragSourceCell) {
+            ctx.save();
+            ctx.globalAlpha = 0.25;
+            ctx.translate(this.dragSourceCell.x, this.dragSourceCell.y);
+            ctx.beginPath();
+            ctx.arc(0, 0, this.hexSize * 0.5, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(33, 150, 243, 0.2)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(33, 150, 243, 0.3)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.font = `${this.hexSize * 0.8}px serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(unit.icon, 0, -2);
+            ctx.restore();
         }
     }
 }

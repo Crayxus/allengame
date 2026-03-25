@@ -196,10 +196,11 @@ class BattleEngine {
         attacker.mana = Math.min(attacker.mana + 10, attacker.maxMana);
         defender.mana = Math.min(defender.mana + 5, defender.maxMana);
 
-        // Particles
+        // Particles & SFX
         const px = toCell.unit ? (toCell.unit.animX || toCell.x) : toCell.x;
         const py = toCell.unit ? (toCell.unit.animY || toCell.y) : toCell.y;
         this.particles.emit(px, py, isCrit ? 'crit' : 'hit', isCrit ? 12 : 6);
+        if (typeof sfx !== 'undefined') sfx.play(isCrit ? 'crit' : 'hit');
 
         // Projectile for ranged
         if (attacker.range > 1) {
@@ -237,6 +238,7 @@ class BattleEngine {
         caster.mana = 0;
         const skill = caster.skill;
         if (!skill) return;
+        if (typeof sfx !== 'undefined') sfx.play('skill');
 
         const px = toCell.unit ? (toCell.unit.animX || toCell.x) : toCell.x;
         const py = toCell.unit ? (toCell.unit.animY || toCell.y) : toCell.y;
